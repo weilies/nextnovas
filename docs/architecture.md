@@ -56,6 +56,8 @@ _Last updated: 2026-10-11_
 | ↳ `/bp` BP tracker | prod | nextnovas.com/bp | same app | same | Upstash Redis (via Vercel KV), Vercel Blob | own session cookie + Resend email | live, personal |
 | Tolong Alih | UAT | uat.alih.nextnovas.com | `weilies/tolong-alih` → `develop` | Cloudflare Worker `tolong-alih-uat` | Neon `tolong-alih`, branch `uat` | Neon Auth (`uat`) | live |
 | Tolong Alih | prod | alih.nextnovas.com | `weilies/tolong-alih` → `main` | Cloudflare Worker `tolong-alih` | Neon `tolong-alih`, branch `main` | Neon Auth (`main`) | live |
+| Ledgerline | UAT | uat.ledgerline.nextnovas.com | `weilies/ledgerline` → `develop` | Cloudflare Worker `ledgerline-uat` (OpenNext) | Neon `ledgerline`, branch `uat` | own session; email sign-in, Google, per-workspace SSO; OAuth for MCP | live |
+| Ledgerline | prod | ledgerline.nextnovas.com | `weilies/ledgerline` → `main` | Cloudflare Worker `ledgerline` (OpenNext) | Neon `ledgerline`, branch `main` | same | live |
 | Stack On Me | UAT | uat.stack.nextnovas.com | `weilies/Stack-On-Me` → `develop` | Cloudflare Worker `stack-on-me-uat` | — (localStorage only) | — | pending first deploy (needs repo secrets) |
 | Stack On Me | prod | stack.nextnovas.com | `weilies/Stack-On-Me` → `main` | Cloudflare Worker `stack-on-me` | — (Neon planned: player-made chapters) | — | pending first deploy (needs repo secrets) |
 | Habit Hacker | UAT | uat.habit-hacker.nextnovas.com | `weilies/habit-hacker` → `develop` | Cloudflare Worker `habit-hacker-uat` | Neon `habit-hacker`, branch `uat` | Neon Auth (`uat`) | live |
@@ -106,6 +108,13 @@ _Last updated: 2026-10-11_
   GitHub Environments `production` / `uat` hold `DATABASE_URL` and
   `NEON_AUTH_COOKIE_SECRET`, synced to worker secrets on each deploy; repo
   secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+
+### Ledgerline — ledgerline.nextnovas.com
+- Next.js App Router built for Workers by `@opennextjs/cloudflare`; the database is reached with `pg` over TCP (one small pool per request). Daily tick is a Workers cron trigger. Paid Workers plan, CPU limit 30 s.
+- Neon project `ledgerline`, branches `uat` and `main`; migrations apply themselves on the first API request after a deploy.
+- Sign-in: Ledgerline's own session (not Neon Auth). A person signs in with email, with Google, or through the workspace's own identity provider (OIDC/SSO). Google uses the Next Novas OAuth client with redirect `/api/auth/sso/callback`.
+- MCP: `/api/mcp` is an OAuth-protected connector, so Claude and other assistants connect to a workspace with the person's own sign-in. Bearer tokens and service accounts are also accepted; access rules are the same as in the app.
+- Deploy: `deploy.yml` picks UAT or production by branch, tags `release-YYYY.MM.DD-N` on `main`. Secrets live in the GitHub Environments and on the worker, never in git.
 
 ### Stack On Me — stack.nextnovas.com
 - Physics puzzle game, one static `public/index.html` plus bundled Matter.js; no build step. `src/worker.js` only serves `/config.js` (env and release label).
@@ -172,6 +181,7 @@ tools available to Claude can't do them.
 
 ## Changelog
 
+- **2026-12-13** — Ledgerline added to the app table and given its own section: Cloudflare Workers (UAT and prod), Neon `ledgerline`, own sign-in with Google and per-workspace SSO, OAuth for the MCP connector.
 - **2026-10-11** — Stack On Me added (static game on Cloudflare Workers, UAT and prod, no database yet).
 - **2026-10-08** — Google Analytics adopted, one GA4 property per app (rule 9). Umbrella `/privacy` and `/terms` no longer say there are no analytics scripts and gained an Analytics section. Tolong Alih ships `public/analytics.js` behind an empty `GA_MEASUREMENT_ID` until its property exists.
 - **2026-10-07** — Tolong Alih launched toward production: shared header and
