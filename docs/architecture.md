@@ -60,6 +60,8 @@ _Last updated: 2026-10-11_
 | Ledgerline | prod | ledgerline.nextnovas.com | `weilies/ledgerline` → `main` | Cloudflare Worker `ledgerline` (OpenNext) | Neon `ledgerline`, branch `main` | same | live |
 | Stack On Me | UAT | uat.stack.nextnovas.com | `weilies/Stack-On-Me` → `develop` | Cloudflare Worker `stack-on-me-uat` | — (localStorage only) | — | pending first deploy (needs repo secrets) |
 | Stack On Me | prod | stack.nextnovas.com | `weilies/Stack-On-Me` → `main` | Cloudflare Worker `stack-on-me` | — (Neon planned: player-made chapters) | — | pending first deploy (needs repo secrets) |
+| Deft Draw | UAT | uat.deftdraw.nextnovas.com | `weilies/deftdraw` → `develop` | Cloudflare Worker `deftdraw-uat` | Neon `deftdraw`, branch `uat` | Neon Auth (`uat`) | live |
+| Deft Draw | prod | deftdraw.nextnovas.com | `weilies/deftdraw` → `main` | Cloudflare Worker `deftdraw` | Neon `deftdraw`, branch `main` | Neon Auth (`main`) | live |
 | Habit Hacker | UAT | uat.habit-hacker.nextnovas.com | `weilies/habit-hacker` → `develop` | Cloudflare Worker `habit-hacker-uat` | Neon `habit-hacker`, branch `uat` | Neon Auth (`uat`) | live |
 | Habit Hacker | prod | habit-hacker.nextnovas.com | `weilies/habit-hacker` → `main` | Cloudflare Worker `habit-hacker` | Neon `habit-hacker`, branch `main` | Neon Auth (`main`) | live |
 | Habit Hacker | legacy | habit-hacker-ivory.vercel.app | `weilies/habit-hacker` → `claude/sync-code-github-8v0z5c` | Vercel `habit-hacker` (Hobby) | Neon `habit-hacker`, branch `main` | Neon Auth (`main`) | superseded — delete the Vercel project |
@@ -95,6 +97,14 @@ _Last updated: 2026-10-11_
 - Deploy: `.github/workflows/deploy.yml`, `wrangler.jsonc` (prod) /
   `wrangler.uat.jsonc` (UAT). Repo secrets `CLOUDFLARE_API_TOKEN`,
   `CLOUDFLARE_ACCOUNT_ID`.
+
+### Deft Draw — deftdraw.nextnovas.com
+
+- Practice for trading card game players: duels against an AI with original cards, drills and a match log. Temporary hostname until its own domain is bought.
+- One Worker per environment (TypeScript API plus static pages, no framework). GitHub Actions runs the tests, applies `db/schema.sql`, deploys, then checks `/api/ping`.
+- Neon project `deftdraw` (`sweet-shape-06573294`, Singapore): branches `main` and `uat`.
+- Sign-in: Neon Auth through the app's own origin, email with a code or Google. Google still uses Neon's shared credentials.
+- Free and Pro limits are enforced in the Worker. No payment provider yet.
 
 ### Habit Hacker — habit-hacker.nextnovas.com
 - Next.js 16 App Router, server actions, built for Workers by
@@ -181,6 +191,7 @@ tools available to Claude can't do them.
 
 ## Changelog
 
+- **2027-01-01** — Deft Draw added: Cloudflare Workers (UAT and prod), Neon `deftdraw`, Neon Auth.
 - **2026-12-13** — Ledgerline added to the app table and given its own section: Cloudflare Workers (UAT and prod), Neon `ledgerline`, own sign-in with Google and per-workspace SSO, OAuth for the MCP connector.
 - **2026-10-11** — Stack On Me added (static game on Cloudflare Workers, UAT and prod, no database yet).
 - **2026-10-08** — Google Analytics adopted, one GA4 property per app (rule 9). Umbrella `/privacy` and `/terms` no longer say there are no analytics scripts and gained an Analytics section. Tolong Alih ships `public/analytics.js` behind an empty `GA_MEASUREMENT_ID` until its property exists.
